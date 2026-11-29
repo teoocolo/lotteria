@@ -835,23 +835,31 @@
 
     <script>
         // === CONFIGURAZIONE NOTIFICHE PERSONALI (NTFY.SH) ===
-        // Sostituisci qui sotto con il nome del canale segreto che hai creato nell'app ntfy
-        const NTFY_TOPIC = "INSERISCI_QUI_IL_TUO_CANALE_SEGRETO";
+        const NTFY_TOPIC = "lotteria_ticino_2026xmas";
 
         function inviaNotificaPrivata(numero, acquirente, tipo) {
-            if (!NTFY_TOPIC || NTFY_TOPIC === "lotteria_ticino_2026xmas") return;
+            if (!NTFY_TOPIC) return;
 
             const etichettaTipo = tipo === 'special' ? 'Special One (7 €)' : 'Normale (5 €)';
             const messaggio = `Numero #${numero} assegnato a ${acquirente} (${etichettaTipo})`;
 
-            fetch(`https://ntfy.sh/${encodeURIComponent(NTFY_TOPIC)}`, {
+            fetch('https://ntfy.sh', {
                 method: 'POST',
                 headers: {
-                    'Title': 'Nuovo Biglietto Venduto!',
-                    'Tags': 'ticket,christmas_tree'
+                    'Content-Type': 'application/json'
                 },
-                body: messaggio
-            }).catch(() => { /* Invio silenzioso */ });
+                body: JSON.stringify({
+                    topic: NTFY_TOPIC.trim(),
+                    title: 'Nuovo Biglietto Venduto',
+                    message: messaggio,
+                    priority: 4,
+                    tags: ['ticket', 'christmas_tree']
+                })
+            })
+            .then(res => {
+                if (!res.ok) console.error('Errore invio notifica ntfy:', res.status);
+            })
+            .catch(err => console.error('Errore rete ntfy:', err));
         }
 
         // === CONFIGURAZIONE FIREBASE ===
@@ -1299,7 +1307,6 @@
             annullaAcquisto();
             salvaDati();
 
-            // Invia la notifica privata solo se il numero era libero (nuova aggiunta)
             if (eraLibero) {
                 inviaNotificaPrivata(num, nome, tipo);
             }
