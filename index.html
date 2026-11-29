@@ -33,10 +33,6 @@
 
         body {
             font-family: 'Poppins', sans-serif;
-        }
-
-        /* === SFONDO NATALIZIO FOTOGRAFICO CON OVERLAY === */
-        body {
             background-color: var(--bg-dark);
             background-image:
                 linear-gradient(rgba(10, 17, 10, 0.85), rgba(10, 17, 10, 0.95)),
@@ -59,13 +55,6 @@
             transition: all 0.4s ease;
         }
 
-        header .tennis-xmas {
-            font-size: 40px;
-            margin-bottom: 5px;
-            display: inline-block;
-            transform: rotate(-15deg);
-        }
-
         .title-container {
             display: flex;
             align-items: center;
@@ -81,7 +70,6 @@
             height: 360px;
             align-items: center;
             object-fit: contain;
-            /* filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.6)); */
         }
 
         header h1 {
@@ -292,6 +280,7 @@
             border: 1px solid var(--glass-border);
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(10px);
+            margin-top: 20px;
         }
 
         .numero {
@@ -533,23 +522,48 @@
             border: 4px solid var(--gold);
         }
 
-        /* === AREA RISULTATO ESTRAZIONE === */
+        /* === AREA RISULTATI ESTRAZIONI (ELENCO CUMULATIVO) === */
+        .lista-vincitori {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin: 30px auto 40px;
+            max-width: 900px;
+        }
+
         .area-estrazione {
             text-align: center;
-            padding: 60px 20px;
-            margin: 30px auto 40px;
+            padding: 50px 20px;
             background: radial-gradient(circle at center, rgba(26, 8, 10, 0.95) 0%, rgba(0, 0, 0, 0.95) 100%);
             border: 2px solid var(--gold);
             border-radius: 12px;
-            display: none;
             box-shadow: inset 0 0 60px rgba(196, 30, 58, 0.35), 0 0 40px rgba(212, 175, 55, 0.4);
             backdrop-filter: blur(10px);
-            max-width: 900px;
+            width: 100%;
+            animation: comparsaVincitore 0.6s ease-out;
+        }
+
+        /* Grafica dedicata per lo Special One nella lista */
+        .area-estrazione.card-special {
+            background: radial-gradient(circle at center, rgba(65, 50, 12, 0.95) 0%, rgba(10, 17, 10, 0.98) 100%);
+            border-color: var(--gold-light);
+            box-shadow: inset 0 0 70px rgba(212, 175, 55, 0.4), 0 0 50px rgba(248, 229, 150, 0.5);
+        }
+
+        @keyframes comparsaVincitore {
+            from {
+                opacity: 0;
+                transform: translateY(25px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         .numero-estratto {
             font-family: 'Playfair Display', serif;
-            font-size: 140px;
+            font-size: 130px;
             color: var(--gold);
             text-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
             margin: 0;
@@ -651,7 +665,6 @@
         <div class="logo-img"> <img src="logo.png" alt="Logo Academy" class="logo-img">
         </div>
         <div class="title-container">
-            <!-- SOSTITUISCI IL LINK QUI SOTTO CON IL TUO LOGO PNG TRASPARENTE -->
             <h1>CHRISTMAS LOTTERY</h1>
         </div>
         <div class="anno">2026</div>
@@ -723,12 +736,8 @@
             </div>
         </div>
 
-        <!-- AREA RISULTATO ESTRAZIONE -->
-        <div id="area-estrazione" class="area-estrazione">
-            <div id="numero-estratto" class="numero-estratto">--</div>
-            <div id="nome-vincitore" class="nome-vincitore">--</div>
-            <div id="titolo-premio" class="titolo-premio">--</div>
-        </div>
+        <!-- LISTA RISULTATI ESTRAZIONI (UNO SOTTO L'ALTRO) -->
+        <div id="lista-vincitori" class="lista-vincitori"></div>
 
         <!-- TABELLONE -->
         <div id="tabellone" class="tabellone"></div>
@@ -749,6 +758,9 @@
             </div>
         </div>
         <div class="admin-actions">
+            <button id="btn-rivedi-tabellone" class="btn-dark"
+                style="border-color: #3498db; color: #3498db; padding: 8px 10px; font-size: 11px;"
+                onclick="toggleRivediTabellone()" disabled>Rivedi Tabellone</button>
             <button class="btn-dark" style="border-color: #8c7ae6; color: #8c7ae6; padding: 8px 10px; font-size: 11px;"
                 onclick="apriModaleEsclusioni()">Blacklist 🤫</button>
             <button class="btn-dark"
@@ -758,14 +770,10 @@
                 onclick="chiudiVendite()">Chiudi Vendite</button>
 
             <div style="display:flex; gap:6px; border-left: 2px solid var(--glass-border); padding-left: 12px;">
-                <button class="btn-dark btn-estr-normale" onclick="estraiNumero('3° PREMIO')" disabled>Estrai
-                    3°</button>
-                <button class="btn-dark btn-estr-normale" onclick="estraiNumero('2° PREMIO')" disabled>Estrai
-                    2°</button>
-                <button class="btn-dark btn-estr-normale" onclick="estraiNumero('1° PREMIO')" disabled>Estrai
-                    1°</button>
-                <button id="btn-estrazione-special" class="btn-gold" onclick="estraiNumero('SPECIAL ONE')"
-                    disabled>Estrai Special</button>
+                <button id="btn-estrazione-3" class="btn-dark btn-estr-normale" onclick="estraiNumero('3° PREMIO')" disabled>Estrai 3°</button>
+                <button id="btn-estrazione-2" class="btn-dark btn-estr-normale" onclick="estraiNumero('2° PREMIO')" disabled>Estrai 2°</button>
+                <button id="btn-estrazione-1" class="btn-dark btn-estr-normale" onclick="estraiNumero('1° PREMIO')" disabled>Estrai 1°</button>
+                <button id="btn-estrazione-special" class="btn-gold" onclick="estraiNumero('SPECIAL ONE')" disabled>Estrai Special</button>
             </div>
         </div>
     </div>
@@ -842,7 +850,6 @@
         const db = firebase.database();
         const dbRef = db.ref('lotteria_2026_data');
 
-        // Data di default per il countdown (es. 24 Dicembre 2026 ore 20:00)
         const DEFAULT_END_DATE = new Date("2026-12-24T20:00:00").getTime();
 
         let statoApp = {
@@ -853,6 +860,9 @@
             ruotaSync: null,
             esclusi: [],
             estratti: [],
+            vincitoriEstratti: [],
+            estrazioneIniziata: false,
+            rivediTabellone: false,
             dataFine: DEFAULT_END_DATE
         };
         let lastSpinTimestamp = 0;
@@ -882,7 +892,6 @@
             return temp;
         }
 
-        // Disegna subito il tabellone vuoto all'apertura
         statoApp.biglietti = inizializzaBigliettiVuoti();
         renderTabellone();
 
@@ -931,7 +940,7 @@
 
         function aggiornaInputDataAdmin() {
             const input = document.getElementById('input-data-fine');
-            if (document.activeElement === input) return; // Non sovrascrivere mentre l'admin digita
+            if (document.activeElement === input) return;
             const d = new Date(statoApp.dataFine || DEFAULT_END_DATE);
             const pad = n => String(n).padStart(2, '0');
             const formatted = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -948,7 +957,13 @@
                     statoApp.ruotaSync = data.ruotaSync || null;
                     statoApp.esclusi = data.esclusi || [];
                     statoApp.estratti = data.estratti || [];
+                    statoApp.vincitoriEstratti = data.vincitoriEstratti || [];
+                    statoApp.estrazioneIniziata = data.estrazioneIniziata || false;
                     statoApp.dataFine = data.dataFine || DEFAULT_END_DATE;
+
+                    if (statoApp.venditeAperte) {
+                        statoApp.rivediTabellone = false;
+                    }
 
                     aggiornaTimerCountdown();
                     aggiornaInputDataAdmin();
@@ -965,14 +980,15 @@
                                 avviaAnimazioneRuota(statoApp.ruotaSync);
                             } else {
                                 isSpinningNow = false;
-                                document.getElementById('area-ruota-container').style.display = 'none';
-                                mostraRisultatoEstratto(statoApp.ruotaSync);
+                                aggiornaLayoutStato();
+                                renderListaVincitori(statoApp.vincitoriEstratti);
                             }
+                        } else if (!isSpinningNow) {
+                            renderListaVincitori(statoApp.vincitoriEstratti);
                         }
                     } else {
                         isSpinningNow = false;
-                        document.getElementById('area-ruota-container').style.display = 'none';
-                        document.getElementById('area-estrazione').style.display = 'none';
+                        renderListaVincitori([]);
                         aggiornaLayoutStato();
                     }
                 } else {
@@ -991,43 +1007,64 @@
                     ruotaSync: statoApp.ruotaSync || null,
                     esclusi: statoApp.esclusi,
                     estratti: statoApp.estratti || [],
+                    vincitoriEstratti: statoApp.vincitoriEstratti || [],
+                    estrazioneIniziata: statoApp.estrazioneIniziata || false,
                     dataFine: statoApp.dataFine
                 });
             }
         }
 
-        // === GESTIONE VISIBILITÀ SCHERMATE (APERTE / CHIUSE / ESTRAZIONE) ===
+        // === TOGGLE RIVEDI TABELLONE (SOLO ADMIN) ===
+        function toggleRivediTabellone() {
+            if (!statoApp.isAdmin || statoApp.venditeAperte) return;
+            statoApp.rivediTabellone = !statoApp.rivediTabellone;
+            aggiornaInterfaccia();
+            if (statoApp.rivediTabellone) {
+                const tab = document.getElementById('tabellone');
+                if (tab) tab.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // === GESTIONE VISIBILITÀ SCHERMATE ===
         function aggiornaLayoutStato() {
             const header = document.getElementById('main-header');
             const countdown = document.getElementById('countdown-section');
             const dashboard = document.getElementById('dashboard');
             const tabellone = document.getElementById('tabellone');
             const areaRuota = document.getElementById('area-ruota-container');
-            const areaEstrazione = document.getElementById('area-estrazione');
+            const listaVincitori = document.getElementById('lista-vincitori');
+
+            const mostraTabelloneAdmin = statoApp.isAdmin && statoApp.rivediTabellone;
 
             if (isSpinningNow) {
-                // FASE 3: DURANTE L'ESTRAZIONE -> SI VEDE SOLO LA RUOTA
                 header.style.display = 'none';
                 countdown.style.display = 'none';
-                dashboard.style.display = 'none';
-                tabellone.style.display = 'none';
-                areaEstrazione.style.display = 'none';
+                listaVincitori.style.display = 'none';
                 areaRuota.style.display = 'flex';
+
+                dashboard.style.display = mostraTabelloneAdmin ? 'grid' : 'none';
+                tabellone.style.display = mostraTabelloneAdmin ? 'grid' : 'none';
             } else if (!statoApp.venditeAperte) {
-                // FASE 2: VENDITE CHIUSE -> SPARIRE TABELLONE, SOLO TITOLO E COUNTDOWN GRANDE
                 header.style.display = 'block';
                 areaRuota.style.display = 'none';
-                dashboard.style.display = 'none';
-                tabellone.style.display = 'none';
 
-                countdown.style.display = 'block';
-                countdown.classList.add('countdown-large');
+                dashboard.style.display = mostraTabelloneAdmin ? 'grid' : 'none';
+                tabellone.style.display = mostraTabelloneAdmin ? 'grid' : 'none';
+
+                if (statoApp.estrazioneIniziata || statoApp.vincitoriEstratti.length > 0) {
+                    countdown.style.display = 'none';
+                    listaVincitori.style.display = 'flex';
+                } else {
+                    countdown.style.display = 'block';
+                    countdown.classList.add('countdown-large');
+                    listaVincitori.style.display = 'none';
+                }
             } else {
-                // FASE 1: VENDITE APERTE -> VISUALIZZAZIONE COMPLETA
                 header.style.display = 'block';
                 areaRuota.style.display = 'none';
                 dashboard.style.display = 'grid';
                 tabellone.style.display = 'grid';
+                listaVincitori.style.display = 'none';
 
                 countdown.style.display = 'block';
                 countdown.classList.remove('countdown-large');
@@ -1048,6 +1085,10 @@
                 const b = statoApp.biglietti[i] || { stato: 'libero', nome: '', tipo: '' };
                 const div = document.createElement('div');
                 div.classList.add('numero', b.stato);
+                if (!statoApp.venditeAperte) {
+                    div.classList.add('disabilitato');
+                    div.style.cursor = 'default';
+                }
                 div.innerText = i;
                 div.title = b.stato === 'libero' ? "Libero" : (statoApp.isAdmin ? `Venduto a: ${b.nome}` : "Venduto");
                 div.onclick = () => handleClickNumero(i);
@@ -1056,13 +1097,17 @@
         }
 
         function calcolaStatistiche() {
-            let venduti = 0, special = 0, incasso = 0;
+            let venduti = 0, vendutiNormali = 0, special = 0, incasso = 0;
             for (let i = 1; i <= 90; i++) {
                 const b = statoApp.biglietti[i];
                 if (b && b.stato !== 'libero') {
                     venduti++;
                     incasso += (b.tipo === 'special' ? 7 : 5);
-                    if (b.stato === 'special') special++;
+                    if (b.stato === 'special') {
+                        special++;
+                    } else {
+                        vendutiNormali++;
+                    }
                 }
             }
             document.getElementById('stat-venduti').innerText = venduti;
@@ -1070,9 +1115,40 @@
             document.getElementById('stat-special').innerText = special;
             document.getElementById('stat-incasso').innerText = incasso + ' €';
 
-            const btnNormali = document.querySelectorAll('.btn-estr-normale');
-            btnNormali.forEach(btn => btn.disabled = statoApp.venditeAperte || venduti === 0);
-            document.getElementById('btn-estrazione-special').disabled = statoApp.venditeAperte || special === 0;
+            // Verifica quali premi sono già stati estratti
+            const premiGiaEstratti = (statoApp.vincitoriEstratti || []).map(v => v.tipoPremio);
+
+            const btn3 = document.getElementById('btn-estrazione-3');
+            const btn2 = document.getElementById('btn-estrazione-2');
+            const btn1 = document.getElementById('btn-estrazione-1');
+            const btnSpecial = document.getElementById('btn-estrazione-special');
+
+            // I premi 3°, 2° e 1° usano solo i biglietti normali (vendutiNormali)
+            btn3.disabled = statoApp.venditeAperte || vendutiNormali === 0 || isSpinningNow || premiGiaEstratti.includes('3° PREMIO');
+            btn2.disabled = statoApp.venditeAperte || vendutiNormali === 0 || isSpinningNow || premiGiaEstratti.includes('2° PREMIO');
+            btn1.disabled = statoApp.venditeAperte || vendutiNormali === 0 || isSpinningNow || premiGiaEstratti.includes('1° PREMIO');
+            // Lo Special One usa solo i biglietti Special One
+            btnSpecial.disabled = statoApp.venditeAperte || special === 0 || isSpinningNow || premiGiaEstratti.includes('SPECIAL ONE');
+
+            // Gestione bottone "Rivedi Tabellone"
+            const btnRivedi = document.getElementById('btn-rivedi-tabellone');
+            if (statoApp.venditeAperte) {
+                btnRivedi.disabled = true;
+                btnRivedi.innerText = "Rivedi Tabellone";
+                btnRivedi.style.backgroundColor = "rgba(0, 0, 0, 0.5)";
+                btnRivedi.style.color = "#3498db";
+            } else {
+                btnRivedi.disabled = false;
+                if (statoApp.rivediTabellone) {
+                    btnRivedi.innerText = "Nascondi Tabellone";
+                    btnRivedi.style.backgroundColor = "#3498db";
+                    btnRivedi.style.color = "#000";
+                } else {
+                    btnRivedi.innerText = "Rivedi Tabellone";
+                    btnRivedi.style.backgroundColor = "rgba(0, 0, 0, 0.5)";
+                    btnRivedi.style.color = "#3498db";
+                }
+            }
 
             const btnChiudi = document.getElementById('btn-chiudi-vendite');
             const testoStato = document.getElementById('stato-vendite-testo');
@@ -1111,7 +1187,10 @@
         }
 
         function eseguiLogout() {
-            statoApp.isAdmin = false; annullaAcquisto(); aggiornaInterfaccia();
+            statoApp.isAdmin = false;
+            statoApp.rivediTabellone = false;
+            annullaAcquisto();
+            aggiornaInterfaccia();
         }
 
         // === LOGICA MODALITA' SEGRETA BLACKLIST ===
@@ -1221,6 +1300,10 @@
                 statoApp.venditeAperte = true;
                 statoApp.esclusi = [];
                 statoApp.estratti = [];
+                statoApp.vincitoriEstratti = [];
+                statoApp.estrazioneIniziata = false;
+                statoApp.rivediTabellone = false;
+                lastSpinTimestamp = 0;
                 salvaDati();
             }
         }
@@ -1228,17 +1311,24 @@
         // === LOGICA ESTRAZIONE ED ANIMAZIONE RUOTA ===
         function estraiNumero(tipo) {
             if (!statoApp.estratti) statoApp.estratti = [];
+            if (!statoApp.vincitoriEstratti) statoApp.vincitoriEstratti = [];
+
+            if (statoApp.vincitoriEstratti.some(v => v.tipoPremio === tipo)) return;
 
             const candidatiVisibili = [];
             const candidatiVincibili = [];
 
             for (let i = 1; i <= 90; i++) {
-                // Salta il numero se è già stato estratto in precedenza
                 if (statoApp.estratti.includes(i)) continue;
 
                 const b = statoApp.biglietti[i];
                 if (b && b.stato !== 'libero') {
-                    if (tipo === 'SPECIAL ONE' && b.stato !== 'special') continue;
+                    // I biglietti Special One partecipano SOLO all'estrazione SPECIAL ONE
+                    if (tipo === 'SPECIAL ONE') {
+                        if (b.stato !== 'special') continue;
+                    } else {
+                        if (b.stato === 'special') continue;
+                    }
 
                     candidatiVisibili.push(i);
 
@@ -1262,8 +1352,16 @@
             const vincente = poolVincenti[Math.floor(Math.random() * poolVincenti.length)];
             const nomeV = statoApp.biglietti[vincente].nome;
 
-            // Salva il numero appena estratto tra quelli da escludere dalle prossime ruote
+            statoApp.estrazioneIniziata = true;
             statoApp.estratti.push(vincente);
+
+            const nuovoVincitore = {
+                vincitore: vincente,
+                nomeVincitore: nomeV,
+                tipoPremio: tipo
+            };
+
+            statoApp.vincitoriEstratti.push(nuovoVincitore);
 
             statoApp.ruotaSync = {
                 timestamp: Date.now(),
@@ -1278,7 +1376,8 @@
         function avviaAnimazioneRuota(syncData) {
             cancelAnimationFrame(animationFrameId);
             isSpinningNow = true;
-            aggiornaLayoutStato(); // Nasconde tutto tranne la ruota
+            calcolaStatistiche();
+            aggiornaLayoutStato();
 
             const titoloRuotaAnim = document.getElementById('titolo-ruota-anim');
             titoloRuotaAnim.innerText = `ESTRAZIONE ${syncData.tipoPremio}...`;
@@ -1306,8 +1405,12 @@
                     drawWheel(cand, targetRot * Math.PI / 180);
                     setTimeout(() => {
                         isSpinningNow = false;
+                        calcolaStatistiche();
                         aggiornaLayoutStato();
-                        mostraRisultatoEstratto(syncData);
+                        renderListaVincitori(statoApp.vincitoriEstratti);
+                        if (!statoApp.rivediTabellone) {
+                            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                        }
                     }, 800);
                     return;
                 }
@@ -1384,13 +1487,33 @@
             ctx.restore();
         }
 
-        function mostraRisultatoEstratto(syncData) {
-            const area = document.getElementById('area-estrazione');
-            area.style.display = 'block';
+        function renderListaVincitori(lista) {
+            const container = document.getElementById('lista-vincitori');
+            container.innerHTML = '';
 
-            document.getElementById('numero-estratto').innerText = syncData.vincitore;
-            document.getElementById('nome-vincitore').innerText = syncData.nomeVincitore;
-            document.getElementById('titolo-premio').innerText = syncData.tipoPremio;
+            if (!lista || lista.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+
+            if (!isSpinningNow) {
+                container.style.display = 'flex';
+            }
+
+            lista.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'area-estrazione';
+                if (item.tipoPremio === 'SPECIAL ONE') {
+                    card.classList.add('card-special');
+                }
+
+                card.innerHTML = `
+                    <div class="numero-estratto">${item.vincitore}</div>
+                    <div class="nome-vincitore">${item.nomeVincitore}</div>
+                    <div class="titolo-premio">${item.tipoPremio}</div>
+                `;
+                container.appendChild(card);
+            });
         }
 
         // Avvio iniziale
