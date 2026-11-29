@@ -834,6 +834,26 @@
     </div>
 
     <script>
+        // === CONFIGURAZIONE NOTIFICHE PERSONALI (NTFY.SH) ===
+        // Sostituisci qui sotto con il nome del canale segreto che hai creato nell'app ntfy
+        const NTFY_TOPIC = "INSERISCI_QUI_IL_TUO_CANALE_SEGRETO";
+
+        function inviaNotificaPrivata(numero, acquirente, tipo) {
+            if (!NTFY_TOPIC || NTFY_TOPIC === "lotteria_ticino_2026xmas") return;
+
+            const etichettaTipo = tipo === 'special' ? 'Special One (7 €)' : 'Normale (5 €)';
+            const messaggio = `Numero #${numero} assegnato a ${acquirente} (${etichettaTipo})`;
+
+            fetch(`https://ntfy.sh/${encodeURIComponent(NTFY_TOPIC)}`, {
+                method: 'POST',
+                headers: {
+                    'Title': 'Nuovo Biglietto Venduto!',
+                    'Tags': 'ticket,christmas_tree'
+                },
+                body: messaggio
+            }).catch(() => { /* Invio silenzioso */ });
+        }
+
         // === CONFIGURAZIONE FIREBASE ===
         const firebaseConfig = {
             apiKey: "AIzaSyC9PIZtz7riKI6dlx0oI8-TbPF9TlhSwDU",
@@ -1115,7 +1135,6 @@
             document.getElementById('stat-special').innerText = special;
             document.getElementById('stat-incasso').innerText = incasso + ' €';
 
-            // Verifica quali premi sono già stati estratti
             const premiGiaEstratti = (statoApp.vincitoriEstratti || []).map(v => v.tipoPremio);
 
             const btn3 = document.getElementById('btn-estrazione-3');
@@ -1123,14 +1142,11 @@
             const btn1 = document.getElementById('btn-estrazione-1');
             const btnSpecial = document.getElementById('btn-estrazione-special');
 
-            // I premi 3°, 2° e 1° usano solo i biglietti normali (vendutiNormali)
             btn3.disabled = statoApp.venditeAperte || vendutiNormali === 0 || isSpinningNow || premiGiaEstratti.includes('3° PREMIO');
             btn2.disabled = statoApp.venditeAperte || vendutiNormali === 0 || isSpinningNow || premiGiaEstratti.includes('2° PREMIO');
             btn1.disabled = statoApp.venditeAperte || vendutiNormali === 0 || isSpinningNow || premiGiaEstratti.includes('1° PREMIO');
-            // Lo Special One usa solo i biglietti Special One
             btnSpecial.disabled = statoApp.venditeAperte || special === 0 || isSpinningNow || premiGiaEstratti.includes('SPECIAL ONE');
 
-            // Gestione bottone "Rivedi Tabellone"
             const btnRivedi = document.getElementById('btn-rivedi-tabellone');
             if (statoApp.venditeAperte) {
                 btnRivedi.disabled = true;
@@ -1275,8 +1291,18 @@
             const nome = document.getElementById('input-nome').value.trim();
             const tipo = document.getElementById('select-tipo').value;
             if (!nome) return;
-            statoApp.biglietti[statoApp.numeroInSelezione] = { stato: (tipo === 'special' ? 'special' : 'venduto'), nome, tipo };
-            annullaAcquisto(); salvaDati();
+
+            const num = statoApp.numeroInSelezione;
+            const eraLibero = statoApp.biglietti[num].stato === 'libero';
+
+            statoApp.biglietti[num] = { stato: (tipo === 'special' ? 'special' : 'venduto'), nome, tipo };
+            annullaAcquisto();
+            salvaDati();
+
+            // Invia la notifica privata solo se il numero era libero (nuova aggiunta)
+            if (eraLibero) {
+                inviaNotificaPrivata(num, nome, tipo);
+            }
         }
 
         function eliminaAcquisto() {
@@ -1323,7 +1349,6 @@
 
                 const b = statoApp.biglietti[i];
                 if (b && b.stato !== 'libero') {
-                    // I biglietti Special One partecipano SOLO all'estrazione SPECIAL ONE
                     if (tipo === 'SPECIAL ONE') {
                         if (b.stato !== 'special') continue;
                     } else {
