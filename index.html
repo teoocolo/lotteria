@@ -1125,7 +1125,10 @@
         }
 
         function calcolaStatistiche() {
-            let venduti = 0, vendutiNormali = 0, special = 0, incasso = 0;
+            let venduti = 0, special = 0, incasso = 0;
+            let disponibiliNormali = 0, disponibiliSpecial = 0;
+            const estratti = statoApp.estratti || [];
+
             for (let i = 1; i <= 90; i++) {
                 const b = statoApp.biglietti[i];
                 if (b && b.stato !== 'libero') {
@@ -1133,8 +1136,14 @@
                     incasso += (b.tipo === 'special' ? 7 : 5);
                     if (b.stato === 'special') {
                         special++;
-                    } else {
-                        vendutiNormali++;
+                    }
+
+                    // Conta i biglietti ancora disponibili (non ancora estratti)
+                    if (!estratti.includes(i)) {
+                        disponibiliNormali++; // Tutti i venduti partecipano alle normali
+                        if (b.stato === 'special') {
+                            disponibiliSpecial++; // Solo gli Special One partecipano alla speciale
+                        }
                     }
                 }
             }
@@ -1150,10 +1159,10 @@
             const btn1 = document.getElementById('btn-estrazione-1');
             const btnSpecial = document.getElementById('btn-estrazione-special');
 
-            btn3.disabled = statoApp.venditeAperte || vendutiNormali === 0 || isSpinningNow || premiGiaEstratti.includes('3° PREMIO');
-            btn2.disabled = statoApp.venditeAperte || vendutiNormali === 0 || isSpinningNow || premiGiaEstratti.includes('2° PREMIO');
-            btn1.disabled = statoApp.venditeAperte || vendutiNormali === 0 || isSpinningNow || premiGiaEstratti.includes('1° PREMIO');
-            btnSpecial.disabled = statoApp.venditeAperte || special === 0 || isSpinningNow || premiGiaEstratti.includes('SPECIAL ONE');
+            btn3.disabled = statoApp.venditeAperte || disponibiliNormali === 0 || isSpinningNow || premiGiaEstratti.includes('3° PREMIO');
+            btn2.disabled = statoApp.venditeAperte || disponibiliNormali === 0 || isSpinningNow || premiGiaEstratti.includes('2° PREMIO');
+            btn1.disabled = statoApp.venditeAperte || disponibiliNormali === 0 || isSpinningNow || premiGiaEstratti.includes('1° PREMIO');
+            btnSpecial.disabled = statoApp.venditeAperte || disponibiliSpecial === 0 || isSpinningNow || premiGiaEstratti.includes('SPECIAL ONE');
 
             const btnRivedi = document.getElementById('btn-rivedi-tabellone');
             if (statoApp.venditeAperte) {
@@ -1352,14 +1361,15 @@
             const candidatiVincibili = [];
 
             for (let i = 1; i <= 90; i++) {
+                // Esclude qualsiasi numero già estratto in precedenza (sia normale che special)
                 if (statoApp.estratti.includes(i)) continue;
 
                 const b = statoApp.biglietti[i];
                 if (b && b.stato !== 'libero') {
-                    if (tipo === 'SPECIAL ONE') {
-                        if (b.stato !== 'special') continue;
-                    } else {
-                        if (b.stato === 'special') continue;
+                    // Se l'estrazione è SPECIAL ONE, accetta SOLO i biglietti 'special'.
+                    // Se l'estrazione è normale, accetta TUTTI i biglietti venduti ('venduto' e 'special').
+                    if (tipo === 'SPECIAL ONE' && b.stato !== 'special') {
+                        continue;
                     }
 
                     candidatiVisibili.push(i);
